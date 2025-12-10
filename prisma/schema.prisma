@@ -1,0 +1,112 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+// model User {
+//   id Int @id @default(autoincrement())
+//   email String @unique
+//   name String?
+//   createdAt DateTime @default(now())
+//   profile Profile?
+//   posts Post[]
+//   roles UserRole[]
+// }
+
+// model Profile {
+//   id Int @id @default(autoincrement())
+//   bio String
+//   userId Int @unique
+//   user User @relation(fields: [userId],references: [id])
+// }
+// model Role {
+//   id    Int    @id @default(autoincrement())
+//   name  String @unique
+//   users UserRole[]
+// }
+// model Post {
+//   id Int @id @default(autoincrement())
+//   title String 
+//   content String
+//   userId Int 
+//   author User @relation(fields: [userId],references: [id])
+//   createdAt DateTime @default(now())
+// }
+
+// model UserRole {
+//    userId Int
+//   roleId Int
+
+//   user User @relation(fields: [userId], references: [id])
+//   role Role @relation(fields: [roleId], references: [id])
+
+//   @@id([userId, roleId])
+// }
+
+// User → id, email, passwordHash, role (admin/member)
+// Board → id, title, ownerId, deletedAt
+// BoardMember → id, boardId, userId, role (owner/member)
+
+model User {
+  id           Int    @id
+  email        String @unique
+  passwordHash String
+  role         String
+
+  boardMembers BoardMember[]
+}
+
+model Board {
+  id           Int           @id @default(autoincrement())
+  title        String
+  ownerId      Int
+  deletedAt    DateTime?
+  boardMembers BoardMember[]
+  columns      Column[]
+}
+
+model BoardMember {
+  id      Int    @id
+  boardId Int
+  userId  Int
+  role    String
+  user    User   @relation(fields: [userId], references: [id])
+  board   Board  @relation(fields: [boardId], references: [id])
+}
+
+model Column {
+  id        Int       @id
+  boardID   Int
+  title     String
+  position  String
+  board     Board     @relation(fields: [boardID], references: [id])
+  deletedAt DateTime?
+  cards     Card[]
+}
+
+// Column → id, boardId, title, position, deletedAt
+// Card → id, columnId, title, description
+// Task → id, cardId, queueId, state, ttlMs, enqueuedAt
+model Card {
+  id          Int    @id
+  columnId    Int
+  title       String
+  description String
+  column      Column @relation(fields: [columnId], references: [id])
+
+  tasks Task[]
+}
+
+model Task {
+  id         Int      @id
+  cardId     Int
+  queueId    String
+  state      String
+  ttlMs      String
+  enqueuedAt DateTime
+  card       Card     @relation(fields: [cardId], references: [id])
+}
